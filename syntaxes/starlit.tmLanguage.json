@@ -56,7 +56,7 @@
 			}
 		},
 		"knotHeader": {
-			"match": "^(==)\\s*([\\w-]+)\\s*(==)\\s*$",
+			"match": "^\\s*(==)\\s*([\\w-]+)\\s*(==)\\s*$",
 			"captures": {
 				"1": {
 					"name": "keyword"
@@ -92,7 +92,7 @@
 			}
 		},
 		"speakerTag": {
-			"begin": "^(#\\s*speaker)_([\\w-]+)",
+			"begin": "^\\s*(#\\s*speaker)_([\\w-]+)",
 			"beginCaptures": {
 				"1": {
 					"name": "keyword.control.dialogue"
@@ -109,7 +109,7 @@
 			]
 		},
 		"genericTag": {
-			"begin": "^(#\\s*[a-zA-Z]+)_([A-Za-z0-9-]+)(?:_([A-Za-z0-9-]+))?((?:_[A-Za-z0-9-]+)*)(?=\\s*(?:\\(|$))",
+			"begin": "^\\s*(#\\s*[a-zA-Z]+)_([A-Za-z0-9-]+)(?:_([A-Za-z0-9-]+))?((?:_[A-Za-z0-9-]+)*)(?=\\s*(?:\\(|$))",
 			"beginCaptures": {
 				"1": {
 					"name": "keyword"
