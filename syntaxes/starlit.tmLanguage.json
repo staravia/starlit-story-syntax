@@ -1,0 +1,155 @@
+{
+	"$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+	"name": "Starlit Story",
+	"patterns": [
+		{
+			"include": "#starlitTags"
+		}
+	],
+	"repository": {
+		"starlitTags": {
+			"patterns": [
+				{
+					"include": "#pauseDivert"
+				},
+				{
+					"include": "#endDivert"
+				},
+				{
+					"include": "#genericDivert"
+				},
+				{
+					"include": "#knotHeader"
+				},
+				{
+					"include": "#speakerTag"
+				},
+				{
+					"include": "#parameterizedTag"
+				},
+				{
+					"include": "#genericTag"
+				},
+				{
+					"include": "#richTextTag"
+				}
+			]
+		},
+		"knotHeader": {
+			"match": "^(==)\\s*([\\w-]+)\\s*(==)$",
+			"captures": {
+				"1": {
+					"name": "keyword"
+				},
+				"2": {
+					"name": "entity.name.function"
+				},
+				"3": {
+					"name": "keyword"
+				}
+			}
+		},
+		"pauseDivert": {
+			"match": "^(\\s*->\\s*PAUSE)\\s*$",
+			"captures": {
+				"1": {
+					"name": "entity.name.type"
+				}
+			}
+		},
+		"endDivert": {
+			"match": "^(\\s*->\\s*PAUSE)\\s*$",
+			"captures": {
+				"1": {
+					"name": "entity.name.type"
+				}
+			}
+		},
+		"genericDivert": {
+			"match": "^(\\s*->\\s*)([\\w-]+)\\s*$",
+			"captures": {
+				"1": {
+					"name": "keyword"
+				},
+				"2": {
+					"name": "entity.name.function"
+				}
+			}
+		},
+		"speakerTag": {
+			"begin": "^(#\\s*speaker)_([\\w-]+)",
+			"beginCaptures": {
+				"1": {
+					"name": "keyword.control.dialogue"
+				},
+				"2": {
+					"name": "string"
+				}
+			},
+			"end": "$",
+			"patterns": [
+				{
+					"include": "#tagParam"
+				}
+			]
+		},
+		"genericTag": {
+			"begin": "^(#\\s*[a-zA-Z]+)_([A-Za-z0-9-]+)(?:_([A-Za-z0-9-]+))?((?:_[A-Za-z0-9-]+)*)(?=\\s*(?:\\(|$))",
+			"beginCaptures": {
+				"1": {
+					"name": "keyword"
+				},
+				"2": {
+					"name": "entity.name.type"
+				},
+				"3": {
+					"name": "string"
+				},
+				"4": {
+					"name": "invalid.illegal.too-many-parts.dialogue"
+				}
+			},
+			"end": "$",
+			"patterns": [
+				{
+					"include": "#tagParam"
+				}
+			]
+		},
+		"richTextTag": {
+			"match": "(<)(/)?([a-zA-Z][\\w-]*)(?:(=)([^>]+))?(>)",
+			"captures": {
+				"1": {
+					"name": "punctuation.definition.tag.begin"
+				},
+				"2": {
+					"name": "punctuation.definition.tag"
+				},
+				"3": {
+					"name": "entity.other.attribute-name"
+				},
+				"4": {
+					"name": "punctuation.separator.key-value"
+				},
+				"5": {
+					"name": "string.unquoted.attribute-value"
+				},
+				"6": {
+					"name": "punctuation.definition.tag.end"
+				}
+			}
+		},
+		"tagParam": {
+			"match": "\\(([\\w.-]+)\\)",
+			"captures": {
+				"0": {
+					"name": "meta.parameter.dialogue"
+				},
+				"1": {
+					"name": "constant.numeric"
+				}
+			}
+		}
+	},
+	"scopeName": "starlit"
+}

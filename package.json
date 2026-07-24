@@ -1,0 +1,34 @@
+{
+  "name": "starlit-dialogue",
+  "displayName": "Starlit Dialogue",
+  "description": "Starlit Dialogue color support",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.125.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "starlit",
+        "aliases": [
+          "Starlit Story",
+          "starlit"
+        ],
+        "extensions": [
+          ".txt"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "starlit",
+        "scopeName": "starlit",
+        "path": "./syntaxes/starlit.tmLanguage.json"
+      }
+    ]
+  }
+}
