@@ -10,10 +10,7 @@
 		"starlitTags": {
 			"patterns": [
 				{
-					"include": "#pauseDivert"
-				},
-				{
-					"include": "#endDivert"
+					"include": "#controlDivert"
 				},
 				{
 					"include": "#genericDivert"
@@ -36,7 +33,7 @@
 			]
 		},
 		"knotHeader": {
-			"match": "^(==)\\s*([\\w-]+)\\s*(==)$",
+			"match": "^(==)\\s*([\\w-]+)\\s*(==)\\s*$",
 			"captures": {
 				"1": {
 					"name": "keyword"
@@ -49,18 +46,13 @@
 				}
 			}
 		},
-		"pauseDivert": {
-			"match": "^(\\s*->\\s*PAUSE)\\s*$",
+		"controlDivert": {
+			"match": "^(\\s*->\\s*)(PAUSE|END|START|EMPTY)\\s*$",
 			"captures": {
 				"1": {
-					"name": "entity.name.type"
-				}
-			}
-		},
-		"endDivert": {
-			"match": "^(\\s*->\\s*PAUSE)\\s*$",
-			"captures": {
-				"1": {
+					"name": "keyword"
+				},
+				"2": {
 					"name": "entity.name.type"
 				}
 			}
