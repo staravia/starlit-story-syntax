@@ -29,8 +29,28 @@
 				},
 				{
 					"include": "#richTextTag"
+				},
+				{
+					"include": "#choiceLine"
 				}
 			]
+		},
+		"choiceLine": {
+			"match": "^(\\s*\\*\\s*)(\\[)([^\\]]*)(\\])",
+			"captures": {
+				"1": {
+					"name": "keyword"
+				},
+				"2": {
+					"name": "punctuation.definition.brackets"
+				},
+				"3": {
+					"name": "string.quoted.choice.dialogue"
+				},
+				"4": {
+					"name": "punctuation.definition.brackets"
+				}
+			}
 		},
 		"knotHeader": {
 			"match": "^(==)\\s*([\\w-]+)\\s*(==)\\s*$",
