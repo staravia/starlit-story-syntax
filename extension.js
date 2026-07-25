@@ -17,7 +17,7 @@ function activate(context) {
 
     const knownTagKeys = new Set([
         'event', 'lookat', 'moveto', 'state', 'anim', 'face',
-        'agent_disable', 'agent_enable', 'align', 'style', 'speaker',
+        'agent_disable', 'agent_enable', 'align', 'style', 'actor',
         'camera', 'duration', 'delay', 'bgm', 'sfx', 'clear'
     ]);
     const paramGroupRe = /^(\([\w.-]+\)\s*)+$/;

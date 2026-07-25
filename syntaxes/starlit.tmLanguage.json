@@ -35,7 +35,10 @@
 					"include": "#knotHeader"
 				},
 				{
-					"include": "#speakerTag"
+					"include": "#actorTag"
+				},
+				{
+					"include": "#styleTag"
 				},
 				{
 					"include": "#parameterizedTag"
@@ -190,8 +193,25 @@
 				}
 			}
 		},
-		"speakerTag": {
-			"begin": "^\\s*(#\\s*speaker)_([\\w-]+)",
+		"styleTag": {
+			"begin": "^\\s*(#\\s*style)_([\\w-]+)",
+			"beginCaptures": {
+				"1": {
+					"name": "keyword.control.dialogue"
+				},
+				"2": {
+					"name": "constant.numeric"
+				}
+			},
+			"end": "$",
+			"patterns": [
+				{
+					"include": "#tagParam"
+				}
+			]
+		},
+		"actorTag": {
+			"begin": "^\\s*(#\\s*actor)_([\\w-]+)",
 			"beginCaptures": {
 				"1": {
 					"name": "keyword.control.dialogue"
