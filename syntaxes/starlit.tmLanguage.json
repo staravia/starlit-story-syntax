@@ -32,8 +32,71 @@
 				},
 				{
 					"include": "#choiceLine"
+				},
+				{
+					"include": "#varDeclaration"
+				},
+				{
+					"include": "#inlineConditionOpen"
+				},
+				{
+					"include": "#textInterpolation"
 				}
 			]
+		},
+		"textInterpolation": {
+			"match": "\\{([^{}:]+)\\}",
+			"captures": {
+				"0": {
+					"name": "punctuation.definition.interpolation"
+				},
+				"1": {
+					"name": "variable.other.dialogue"
+				}
+			}
+		},
+		"inlineConditionOpen": {
+			"match": "^\\s*(\\{)\\s*([\\w-]+)\\s*(==|!=|<=|>=|<|>)\\s*(?:(\"[^\"]*\")|([\\w-]+))\\s*(:)",
+			"captures": {
+				"1": {
+					"name": "keyword"
+				},
+				"2": {
+					"name": "variable.other.dialogue"
+				},
+				"3": {
+					"name": "keyword.operator"
+				},
+				"4": {
+					"name": "string.quoted.double.dialogue"
+				},
+				"5": {
+					"name": "constant.numeric"
+				},
+				"6": {
+					"name": "keyword"
+				}
+			}
+		},
+		"varDeclaration": {
+			"match": "^\\s*(VAR)\\s+([\\w-]+)\\s*(=)\\s*(?:(\"[^\"]*\")|([\\w-]+))",
+			"captures": {
+				"1": {
+					"name": "keyword.control.dialogue"
+				},
+				"2": {
+					"name": "variable.other.dialogue"
+				},
+				"3": {
+					"name": "keyword.operator"
+				},
+				"4": {
+					"name": "string.quoted.double.dialogue"
+				},
+				"5": {
+					"name": "constant.numeric"
+				}
+			}
 		},
 		"choiceLine": {
 			"match": "^(\\s*\\*\\s*)(\\[)([^\\]]*)(\\])(!)?",

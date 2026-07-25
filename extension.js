@@ -9,10 +9,79 @@ function activate(context) {
     const controlTargets = new Set(['PAUSE', 'END', 'START', 'EMPTY']);
 
     const multiBranchOpenRe = /^\{$/;
-    const inlineConditionOpenRe = /^\{.*:.*$/;
+    const inlineConditionStrictRe = /^\{\s*[\w-]+\s*(?:==|!=|<=|>=|<|>)\s*(?:"[^"]*"|[\w-]+)\s*:\s*$/;
+    const interpolationOnlyRe = /^\{[^{}:]*\}$/;
     const closeBraceRe = /^\}$/;
     const branchLineRe = /^(-)\s*(?:else|([\w-]+)\s*(?:==|!=|<=|>=|<|>)\s*(?:"[^"]*"|[\w-]+))\s*:/;
     const varDeclarationRe = /^VAR\s+([\w-]+)\s*=/;
+
+    const knownTagKeys = new Set([
+        'event', 'lookat', 'moveto', 'state', 'anim', 'face',
+        'agent_disable', 'agent_enable', 'align', 'style', 'speaker',
+        'camera', 'duration', 'delay', 'bgm', 'sfx', 'clear'
+    ]);
+    const paramGroupRe = /^(\([\w.-]+\)\s*)+$/;
+
+    function validateTag(text, rawText, lineIndex, indent, errors) {
+        const content = text.slice(1).trim();
+        if (content.length === 0) {
+            errors.push(new vscode.Diagnostic(
+                new vscode.Range(lineIndex, indent, lineIndex, indent + 1),
+                `Empty tag - expected '#' followed by a tag name.`,
+                vscode.DiagnosticSeverity.Error
+            ));
+            return;
+        }
+
+        const parenIndex = content.indexOf('(');
+        const namePart = (parenIndex === -1 ? content : content.slice(0, parenIndex)).trim();
+        const paramsPart = parenIndex === -1 ? '' : content.slice(parenIndex).trim();
+
+        const nameStart = rawText.indexOf(namePart, indent);
+        const spaceOffset = namePart.search(/\s/);
+
+        if (spaceOffset !== -1) {
+            errors.push(new vscode.Diagnostic(
+                new vscode.Range(lineIndex, nameStart + spaceOffset, lineIndex, nameStart + namePart.length),
+                `Unexpected space in tag name. Wrap extra values in parentheses, e.g. '(param)'.`,
+                vscode.DiagnosticSeverity.Error
+            ));
+        } else {
+            const isKnown = [...knownTagKeys].some(key => namePart === key || namePart.startsWith(key + '_'));
+            if (!isKnown) {
+                errors.push(new vscode.Diagnostic(
+                    new vscode.Range(lineIndex, nameStart, lineIndex, nameStart + namePart.length),
+                    `Unknown tag '${namePart}'. Expected one of: ${[...knownTagKeys].join(', ')}.`,
+                    vscode.DiagnosticSeverity.Error
+                ));
+            }
+        }
+
+        if (paramsPart.length > 0 && !paramGroupRe.test(paramsPart)) {
+            const paramsStart = rawText.indexOf(paramsPart, nameStart + namePart.length);
+            errors.push(new vscode.Diagnostic(
+                new vscode.Range(lineIndex, paramsStart, lineIndex, rawText.length),
+                `Invalid parameter syntax - expected '(param1) (param2)'.`,
+                vscode.DiagnosticSeverity.Error
+            ));
+        }
+    }
+
+    function diagnoseCondition(text) {
+        const quoteCount = (text.match(/"/g) || []).length;
+        if (quoteCount % 2 !== 0)
+            return "Unterminated string literal (missing closing quote).";
+
+        if (!text.endsWith(':'))
+            return "Condition is missing a trailing ':' to close it.";
+
+        const inner = text.slice(1, -1).trim();
+        const hasOperator = /(==|!=|<=|>=|<|>)/.test(inner);
+        if (!hasOperator)
+            return "Condition is missing a comparison operator (==, !=, <, <=, >, >=).";
+
+        return "Malformed conditional expression - expected '{ variable OP value:'.";
+    }
 
     function validate(doc) {
         if (doc.languageId !== 'starlit') return;
@@ -47,6 +116,10 @@ function activate(context) {
                 continue;
             }
 
+            if (interpolationOnlyRe.test(text)) {
+                continue;
+            }
+
             if (closeBraceRe.test(text)) {
                 if (blockStack.length === 0) {
                     errors.push(new vscode.Diagnostic(
@@ -65,8 +138,16 @@ function activate(context) {
                 continue;
             }
 
-            if (inlineConditionOpenRe.test(text) && !text.endsWith('}')) {
-                blockStack.push({ line: i, col: indent, kind: 'inline' });
+            if (text.startsWith('{')) {
+                if (inlineConditionStrictRe.test(text)) {
+                    blockStack.push({ line: i, col: indent, kind: 'inline' });
+                } else {
+                    errors.push(new vscode.Diagnostic(
+                        new vscode.Range(i, indent, i, rawText.length),
+                        diagnoseCondition(text),
+                        vscode.DiagnosticSeverity.Error
+                    ));
+                }
                 continue;
             }
 
@@ -90,6 +171,11 @@ function activate(context) {
                         vscode.DiagnosticSeverity.Warning
                     ));
                 }
+                continue;
+            }
+
+            if (text.startsWith('#')) {
+                validateTag(text, rawText, i, indent, errors);
                 continue;
             }
 
