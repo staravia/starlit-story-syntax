@@ -93,9 +93,37 @@ function activate(context) {
         const errors = [];
         const warnings = [];
 
+        let inBlockComment = false;
+
         for (let i = 0; i < doc.lineCount; i++) {
             const rawText = doc.lineAt(i).text;
-            const text = rawText.trim();
+            let workingText = rawText;
+
+            if (inBlockComment) {
+                const endIdx = workingText.indexOf('*/');
+                if (endIdx === -1) continue;
+                workingText = workingText.slice(endIdx + 2);
+                inBlockComment = false;
+            }
+
+            while (true) {
+                const startIdx = workingText.indexOf('/*');
+                if (startIdx === -1) break;
+                const endIdx = workingText.indexOf('*/', startIdx + 2);
+                if (endIdx === -1) {
+                    workingText = workingText.slice(0, startIdx);
+                    inBlockComment = true;
+                    break;
+                }
+                workingText = workingText.slice(0, startIdx) + workingText.slice(endIdx + 2);
+            }
+
+            const lineCommentIdx = workingText.indexOf('//');
+            if (lineCommentIdx !== -1) {
+                workingText = workingText.slice(0, lineCommentIdx);
+            }
+
+            const text = workingText.trim();
             const indent = rawText.length - rawText.trimStart().length;
 
             if (text.length === 0) continue;

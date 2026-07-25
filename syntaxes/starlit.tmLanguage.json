@@ -3,10 +3,26 @@
 	"name": "Starlit Story",
 	"patterns": [
 		{
+			"include": "#comments"
+		},
+		{
 			"include": "#starlitTags"
 		}
 	],
 	"repository": {
+		"comments": {
+			"patterns": [
+				{
+					"name": "comment.line.double-slash.dialogue",
+					"match": "//.*$"
+				},
+				{
+					"name": "comment.block.dialogue",
+					"begin": "/\\*",
+					"end": "\\*/"
+				}
+			]
+		},
 		"starlitTags": {
 			"patterns": [
 				{
@@ -41,6 +57,9 @@
 				},
 				{
 					"include": "#textInterpolation"
+				},
+				{
+					"include": "#inlineCommand"
 				}
 			]
 		},
@@ -52,6 +71,23 @@
 				},
 				"1": {
 					"name": "variable.other.dialogue"
+				}
+			}
+		},
+		"inlineCommand": {
+			"match": "(<)([\\w-]+)(!)?(/>)",
+			"captures": {
+				"1": {
+					"name": "punctuation.definition.tag.begin"
+				},
+				"2": {
+					"name": "support.function.dialogue"
+				},
+				"3": {
+					"name": "keyword"
+				},
+				"4": {
+					"name": "punctuation.definition.tag.end"
 				}
 			}
 		},
