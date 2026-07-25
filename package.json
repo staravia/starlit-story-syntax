@@ -1,8 +1,10 @@
 {
   "name": "starlit-dialogue",
   "displayName": "Starlit Dialogue",
-  "description": "Starlit Dialogue color support",
-  "version": "0.0.1",
+  "description": "Starlit Dialogue color support for .txt files",
+  "version": "0.0.2",
+  "publisher": "wubbo",
+  "icon": "icon.png",
   "engines": {
     "vscode": "^1.125.0"
   },
@@ -15,7 +17,7 @@
       {
         "id": "starlit",
         "aliases": [
-          "Starlit Story",
+          "Starlit Dialogue",
           "starlit"
         ],
         "extensions": [
